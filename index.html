@@ -8,8 +8,8 @@
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
     .container { max-width: 800px; margin: auto; background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
     h1, h2 { color: #2c3e50; }
-    .form-row { display: flex; gap: 15px; }
-    .form-group { margin-bottom: 15px; flex: 1; }
+    .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+    .form-group { margin-bottom: 15px; flex: 1; min-width: 200px; }
     label { display: block; font-weight: bold; margin-bottom: 5px; }
     input[type="text"], input[type="date"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
     button { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: background 0.3s; }
@@ -19,8 +19,8 @@
     #iptalButonu:hover { background-color: #95a5a6; }
 
     .cekim-listesi { margin-top: 30px; }
-    .filtre-alani { background: #ecf0f1; padding: 10px; border-radius: 4px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-    .filtre-alani select { width: auto; flex: 1; }
+    .filtre-alani { background: #ecf0f1; padding: 10px; border-radius: 4px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .filtre-alani select { width: auto; flex: 1; min-width: 200px; }
 
     .cekim-karti { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 15px; border-radius: 4px; position: relative; transition: all 0.3s ease;}
     .cekim-karti h3 { margin: 0 0 10px 0; color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;}
@@ -28,7 +28,7 @@
     
     /* İşlem bitenleri ve ödemesi tamamlananları yeşil gösterme tasarımı */
     .kart-tamamlandi { background-color: #ebfaeb; border-left: 5px solid #27ae60; }
-    .kart-tamamlandi h3 { color: #27ae60; }
+    .kart-tamamlandi h3 { color: #27ae60; border-bottom: 1px solid #c3e6cb; }
     
     .durum-etiketi { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #34495e; color: white; margin-bottom: 10px; }
 
@@ -121,6 +121,7 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
+    // Bağlantı bilgileri
     const supabaseUrl = 'https://uewlbulxuaxqnxaejivx.supabase.co'
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVld2xidWx4dWF4cW54YWVqaXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1NTk5MjcsImV4cCI6MjEwMzEzNTkyN30.-mtXtKxv1ZOuOTnaXzhr0Tp5uwiueO71al1qNjbSHqE'
     const supabase = createClient(supabaseUrl, supabaseKey)
@@ -130,40 +131,9 @@
     
     let guncellenecekCekimId = null;
 
-    cekimleriGetir();
-
-    cekimForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const baslik = document.getElementById('baslik').value;
-      const tarih = document.getElementById('tarih').value;
-      const ekipman = document.getElementById('ekipman').value;
-      const durum = document.getElementById('durum').value;
-      const fiyat = document.getElementById('fiyat').value || 0;
-      const alinan_odeme = document.getElementById('alinan_odeme').value || 0;
-      const notlar = document.getElementById('notlar').value;
-
-      const kayitVerisi = { baslik, tarih, ekipman, durum, fiyat, alinan_odeme, notlar };
-      let islemHatasi = null;
-
-      if (guncellenecekCekimId) {
-        const { error } = await supabase.from('cekimler').update(kayitVerisi).eq('id', guncellenecekCekimId);
-        islemHatasi = error;
-      } else {
-        const { error } = await supabase.from('cekimler').insert([kayitVerisi]);
-        islemHatasi = error;
-      }
-
-      if (islemHatasi) {
-        alert("İşlem sırasında hata oluştu: " + islemHatasi.message);
-      } else {
-        duzenlemeIptal();
-        cekimleriGetir(); 
-      }
-    });
-
-    window.cekimleriGetir = async function() {
-      const filtre = document.getElementById('listeFiltresi').value;
+    // Verileri çekip ekrana basan ana fonksiyon
+    async function cekimleriGetir() {
+      const filtre = document.getElementById('listeFiltresi') ? document.getElementById('listeFiltresi').value : 'tumu';
       const { data, error } = await supabase.from('cekimler').select('*').order('kayit_tarihi', { ascending: false });
 
       if (error) {
@@ -198,6 +168,7 @@
         const bakiyeSinifi = kalanBakiye > 0 ? 'bakiye-kirmizi' : '';
         const finansArkaPlan = isTamamlandi ? 'finans-ozet finans-tamam' : 'finans-ozet';
 
+        // Tırnak işaretlerini kaçırarak JSON string oluşturma
         const cekimJSON = JSON.stringify(cekim).replace(/"/g, '&quot;');
 
         kart.innerHTML = `
@@ -216,8 +187,8 @@
             </div>
           </div>
           <div class="aksiyon-butonlari">
-            <button class="btn-duzenle" onclick="cekimDuzenlemeModu('${cekimJSON}')">✏️ Düzenle</button>
-            <button class="btn-sil" onclick="cekimSil(${cekim.id})">🗑️ Sil</button>
+            <button type="button" class="btn-duzenle" onclick="cekimDuzenlemeModu('${cekimJSON}')">✏️ Düzenle</button>
+            <button type="button" class="btn-sil" onclick="cekimSil(${cekim.id})">🗑️ Sil</button>
           </div>
         `;
         listeKapsayici.appendChild(kart);
@@ -228,6 +199,58 @@
       }
     }
 
+    // Sayfa açıldığında verileri getir
+    cekimleriGetir();
+
+    // HTML içinden çağrılabilmesi için global window objesine tanımlıyoruz
+    window.cekimleriGetir = cekimleriGetir;
+
+    // Düzenlemeyi iptal etme fonksiyonu
+    function duzenlemeIptal() {
+      guncellenecekCekimId = null;
+      cekimForm.reset();
+      
+      document.getElementById('formBaslik').innerText = "📸 Yeni Çekim Ekle";
+      document.getElementById('kaydetButonu').innerText = "Çekimi Kaydet";
+      document.getElementById('kaydetButonu').style.backgroundColor = "#3498db";
+      document.getElementById('iptalButonu').style.display = "none";
+    }
+    window.duzenlemeIptal = duzenlemeIptal;
+
+    // Form Gönderme (Ekleme / Güncelleme)
+    cekimForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const baslik = document.getElementById('baslik').value;
+      const tarih = document.getElementById('tarih').value;
+      const ekipman = document.getElementById('ekipman').value;
+      const durum = document.getElementById('durum').value;
+      const fiyat = document.getElementById('fiyat').value || 0;
+      const alinan_odeme = document.getElementById('alinan_odeme').value || 0;
+      const notlar = document.getElementById('notlar').value;
+
+      const kayitVerisi = { baslik, tarih, ekipman, durum, fiyat, alinan_odeme, notlar };
+      let islemHatasi = null;
+
+      if (guncellenecekCekimId) {
+        // ID varsa Güncelle
+        const { error } = await supabase.from('cekimler').update(kayitVerisi).eq('id', guncellenecekCekimId);
+        islemHatasi = error;
+      } else {
+        // ID yoksa Ekle
+        const { error } = await supabase.from('cekimler').insert([kayitVerisi]);
+        islemHatasi = error;
+      }
+
+      if (islemHatasi) {
+        alert("İşlem sırasında hata oluştu: " + islemHatasi.message);
+      } else {
+        duzenlemeIptal();
+        cekimleriGetir(); // Listeyi anında yeniler
+      }
+    });
+
+    // Düzenleme Moduna Geçiş
     window.cekimDuzenlemeModu = function(cekimJSONStr) {
       const cekim = JSON.parse(cekimJSONStr);
       
@@ -246,24 +269,15 @@
       document.getElementById('kaydetButonu').style.backgroundColor = "#f39c12";
       document.getElementById('iptalButonu').style.display = "block";
       
-      window.scrollTo(0, 0); 
+      window.scrollTo({ top: 0, behavior: 'smooth' }); 
     };
 
-    window.duzenlemeIptal = function() {
-      guncellenecekCekimId = null;
-      cekimForm.reset();
-      
-      document.getElementById('formBaslik').innerText = "📸 Yeni Çekim Ekle";
-      document.getElementById('kaydetButonu').innerText = "Çekimi Kaydet";
-      document.getElementById('kaydetButonu').style.backgroundColor = "#3498db";
-      document.getElementById('iptalButonu').style.display = "none";
-    };
-
+    // Silme İşlemi
     window.cekimSil = async function(id) {
       if (confirm("Bu çekim kaydını silmek istediğinize emin misiniz?")) {
         const { error } = await supabase.from('cekimler').delete().eq('id', id);
         if (error) alert("Silme başarısız: " + error.message);
-        else window.cekimleriGetir();
+        else cekimleriGetir(); // Silme işleminden sonra anında listeyi yeniler
       }
     };
   </script>
