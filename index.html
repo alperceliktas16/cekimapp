@@ -10,9 +10,17 @@
     h1, h2 { color: #2c3e50; }
     .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
     .form-group { margin-bottom: 15px; flex: 1; min-width: 200px; }
-    label { display: block; font-weight: bold; margin-bottom: 5px; }
-    input[type="text"], input[type="date"], input[type="number"], textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px;}
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"], textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
     
+    /* Sekme Menüsü CSS */
+    .sekme-menusu { display: flex; margin-bottom: 20px; border-bottom: 2px solid #ecf0f1; }
+    .sekme-btn { background: none; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer; color: #7f8c8d; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .sekme-btn.aktif { color: #2980b9; border-bottom-color: #2980b9; }
+    .sekme-btn:hover:not(.aktif) { color: #34495e; }
+    .sayfa-icerik { display: none; }
+    .sayfa-icerik.aktif-sayfa { display: block; }
+
     /* Ana Form Butonları */
     .btn-ana { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: background 0.3s; }
     .btn-ana:hover { background-color: #2980b9; }
@@ -51,60 +59,109 @@
     .btn-duzenle:hover { background-color: #d68910; }
     .btn-sil { background-color: #e74c3c; padding: 6px 12px; font-size: 13px; color: white; border: none; border-radius: 4px; cursor: pointer;}
     .btn-sil:hover { background-color: #c0392b; }
+
+    /* Ayarlar Listesi */
+    .ayar-liste-eleman { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; }
+    .btn-ufak-sil { background: #e74c3c; color: white; border: none; border-radius: 3px; padding: 4px 8px; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <h1 id="formBaslik">📸 Yeni Çekim Ekle</h1>
     
-    <form id="cekimForm">
-      <div class="form-row">
-        <div class="form-group" style="flex: 2;">
-          <label for="baslik">Proje / Çekim Adı</label>
-          <input type="text" id="baslik" required placeholder="Örn: Kafe Tanıtım Videosu">
-        </div>
-        <div class="form-group" style="flex: 1;">
-          <label for="tarih">Çekim Tarihi</label>
-          <input type="date" id="tarih" required>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="fiyat">Anlaşma Fiyatı (₺)</label>
-          <input type="number" id="fiyat" placeholder="0" min="0">
-        </div>
-        <div class="form-group">
-          <label for="alinan_odeme">Alınan Ödeme (₺)</label>
-          <input type="number" id="alinan_odeme" placeholder="0" min="0">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="notlar">Ekstra Notlar</label>
-        <textarea id="notlar" rows="2" placeholder="Örn: Renkler sıcak isteniyor, fatura kesilecek vb."></textarea>
-      </div>
-
-      <button type="submit" id="kaydetButonu" class="btn-ana">Çekimi Kaydet</button>
-      <button type="button" id="iptalButonu" onclick="duzenlemeIptal()">Düzenlemeyi İptal Et</button>
-    </form>
-
-    <div class="cekim-listesi">
-      <h2>Son Çekimler</h2>
-      
-      <div class="filtre-alani">
-        <strong>Filtrele:</strong>
-        <select id="listeFiltresi" onchange="cekimleriGetir()">
-          <option value="tumu">Tüm Çekimleri Göster</option>
-          <option value="bakiye">Sadece Ödemesi Kalanları Göster</option>
-          <option value="kurgu">Sadece Teslim Edilmeyenleri (İşlemdekileri) Göster</option>
-          <option value="bitenler">Sadece Teslim Edilenleri Göster</option>
-        </select>
-      </div>
-
-      <div id="listeKapsayici">Yükleniyor...</div>
+    <!-- Sekme Menüsü -->
+    <div class="sekme-menusu">
+      <button class="sekme-btn aktif" onclick="sekmeDegistir('anaSayfa')">📁 Çekimler</button>
+      <button class="sekme-btn" onclick="sekmeDegistir('ayarlarSayfasi')">⚙️ Ayarlar (Yer/Lokasyon)</button>
     </div>
+
+    <!-- 1. SAYFA: ÇEKİMLER VE ANA FORM -->
+    <div id="anaSayfa" class="sayfa-icerik aktif-sayfa">
+      <h1 id="formBaslik">📸 Yeni Çekim Ekle</h1>
+      
+      <form id="cekimForm">
+        <div class="form-row">
+          <div class="form-group" style="flex: 2;">
+            <label for="baslik">Proje / Çekim Adı</label>
+            <input type="text" id="baslik" required placeholder="Örn: Kafe Tanıtım Videosu">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="tarih">Tarih</label>
+            <input type="date" id="tarih" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="saat">Saat</label>
+            <input type="time" id="saat">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lokasyon">Çekim Yeri</label>
+            <select id="lokasyon" onchange="lokasyonKontrol()">
+              <option value="">-- Seçiniz --</option>
+              <!-- Ayarlardan eklenenler buraya dolacak -->
+              <option value="Diğer">📍 Diğer (Farklı Bir Yer)</option>
+            </select>
+          </div>
+          <div class="form-group" id="digerLokasyonAlani" style="display: none;">
+            <label for="lokasyon_diger">Farklı Yeri Yazın</label>
+            <input type="text" id="lokasyon_diger" placeholder="Örn: Pamukkale Travertenler">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fiyat">Anlaşma Fiyatı (₺)</label>
+            <input type="number" id="fiyat" placeholder="0" min="0">
+          </div>
+          <div class="form-group">
+            <label for="alinan_odeme">Alınan Ödeme (₺)</label>
+            <input type="number" id="alinan_odeme" placeholder="0" min="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notlar">Ekstra Notlar</label>
+          <textarea id="notlar" rows="2" placeholder="Örn: Renkler sıcak isteniyor, fatura kesilecek vb."></textarea>
+        </div>
+
+        <button type="submit" id="kaydetButonu" class="btn-ana">Çekimi Kaydet</button>
+        <button type="button" id="iptalButonu" onclick="duzenlemeIptal()">Düzenlemeyi İptal Et</button>
+      </form>
+
+      <div class="cekim-listesi">
+        <h2>Son Çekimler</h2>
+        
+        <div class="filtre-alani">
+          <strong>Filtrele:</strong>
+          <select id="listeFiltresi" onchange="cekimleriGetir()">
+            <option value="tumu">Tüm Çekimleri Göster</option>
+            <option value="bakiye">Sadece Ödemesi Kalanları Göster</option>
+            <option value="kurgu">Sadece Teslim Edilmeyenleri (İşlemdekileri) Göster</option>
+            <option value="bitenler">Sadece Teslim Edilenleri Göster</option>
+          </select>
+        </div>
+
+        <div id="listeKapsayici">Yükleniyor...</div>
+      </div>
+    </div>
+
+    <!-- 2. SAYFA: AYARLAR -->
+    <div id="ayarlarSayfasi" class="sayfa-icerik">
+      <h2>⚙️ Lokasyon (Çekim Yeri) Ayarları</h2>
+      <p style="font-size: 14px; color: #555;">Sık çekim yaptığınız mekanları buraya ekleyebilirsiniz. Çekim eklerken listeden kolayca seçilecektir.</p>
+      
+      <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input type="text" id="yeniLokasyonInput" placeholder="Örn: X Stüdyosu, Y Kafe" style="flex: 1;">
+        <button onclick="lokasyonEkle()" style="width: auto; background-color: #27ae60;">Ekle</button>
+      </div>
+      
+      <div style="background: white; border: 1px solid #ddd; border-radius: 4px; padding: 10px;" id="lokasyonListesiKapsayici">
+        <!-- Lokasyon listesi buraya dolacak -->
+      </div>
+    </div>
+
   </div>
 
   <script type="module">
@@ -117,10 +174,11 @@
 
     const cekimForm = document.getElementById('cekimForm');
     const listeKapsayici = document.getElementById('listeKapsayici');
+    const lokasyonSelect = document.getElementById('lokasyon');
+    const lokasyonListesiKapsayici = document.getElementById('lokasyonListesiKapsayici');
     
     let guncellenecekCekimId = null;
 
-    // İş Akışı Adımları
     const isAdimlari = [
       "Yeni İş", 
       "Çekim Bitti", 
@@ -129,6 +187,80 @@
       "Teslim Edildi"
     ];
 
+    // ----- ARAYÜZ (SEKME) İŞLEMLERİ -----
+    window.sekmeDegistir = function(sekmeId) {
+      document.querySelectorAll('.sayfa-icerik').forEach(el => el.classList.remove('aktif-sayfa'));
+      document.querySelectorAll('.sekme-btn').forEach(el => el.classList.remove('aktif'));
+      
+      document.getElementById(sekmeId).classList.add('aktif-sayfa');
+      event.currentTarget.classList.add('aktif');
+    }
+
+    // Seçilen yer "Diğer" ise metin kutusunu göster/gizle
+    window.lokasyonKontrol = function() {
+      const secim = document.getElementById('lokasyon').value;
+      const digerAlan = document.getElementById('digerLokasyonAlani');
+      
+      if (secim === "Diğer") {
+        digerAlan.style.display = 'block';
+        document.getElementById('lokasyon_diger').required = true;
+      } else {
+        digerAlan.style.display = 'none';
+        document.getElementById('lokasyon_diger').required = false;
+        document.getElementById('lokasyon_diger').value = ''; // Temizle
+      }
+    }
+
+    // ----- AYARLAR (LOKASYON) İŞLEMLERİ -----
+    window.lokasyonlariGetir = async function() {
+      const { data, error } = await supabase.from('lokasyonlar').select('*').order('isim', { ascending: true });
+      
+      if (error) return console.error(error);
+      
+      // Select Kutusunu Doldur
+      lokasyonSelect.innerHTML = '<option value="">-- Seçiniz --</option>';
+      data.forEach(lok => {
+        lokasyonSelect.innerHTML += `<option value="${lok.isim}">${lok.isim}</option>`;
+      });
+      lokasyonSelect.innerHTML += '<option value="Diğer">📍 Diğer (Farklı Bir Yer)</option>';
+
+      // Ayarlar Sayfasındaki Listeyi Doldur
+      lokasyonListesiKapsayici.innerHTML = '';
+      if(data.length === 0) {
+        lokasyonListesiKapsayici.innerHTML = '<p style="color:#777; margin:0;">Kayıtlı mekan yok.</p>';
+      } else {
+        data.forEach(lok => {
+          lokasyonListesiKapsayici.innerHTML += `
+            <div class="ayar-liste-eleman">
+              <span>${lok.isim}</span>
+              <button class="btn-ufak-sil" onclick="lokasyonSil(${lok.id})">Sil</button>
+            </div>
+          `;
+        });
+      }
+    }
+
+    window.lokasyonEkle = async function() {
+      const input = document.getElementById('yeniLokasyonInput');
+      const isim = input.value.trim();
+      if(!isim) return alert("Lütfen bir yer ismi yazın.");
+
+      const { error } = await supabase.from('lokasyonlar').insert([{ isim }]);
+      if (error) alert("Eklerken hata oluştu");
+      else {
+        input.value = '';
+        lokasyonlariGetir();
+      }
+    }
+
+    window.lokasyonSil = async function(id) {
+      if(confirm("Bu lokasyonu listeden silmek istiyor musunuz?")) {
+        const { error } = await supabase.from('lokasyonlar').delete().eq('id', id);
+        if(!error) lokasyonlariGetir();
+      }
+    }
+
+    // ----- ÇEKİM KAYIT İŞLEMLERİ -----
     async function cekimleriGetir() {
       const filtre = document.getElementById('listeFiltresi') ? document.getElementById('listeFiltresi').value : 'tumu';
       const { data, error } = await supabase.from('cekimler').select('*').order('kayit_tarihi', { ascending: false });
@@ -149,7 +281,6 @@
       data.forEach(cekim => {
         const kalanBakiye = cekim.fiyat - cekim.alinan_odeme;
         
-        // Filtreleme Mantığı
         if (filtre === 'bakiye' && kalanBakiye <= 0) return;
         if (filtre === 'kurgu' && cekim.durum === 'Teslim Edildi') return;
         if (filtre === 'bitenler' && cekim.durum !== 'Teslim Edildi') return;
@@ -165,8 +296,15 @@
         const finansArkaPlan = isTamamlandi ? 'finans-ozet finans-tamam' : 'finans-ozet';
 
         const cekimJSON = JSON.stringify(cekim).replace(/"/g, '&quot;');
+        
+        // Gösterilecek Lokasyon Metni (Diğer seçilmişse diger alanını göster)
+        const gosterilecekLokasyon = cekim.lokasyon === 'Diğer' ? (cekim.lokasyon_diger || 'Belirtilmedi') : (cekim.lokasyon || 'Belirtilmedi');
+        
+        // Tarih ve Saat Birleştirme
+        let tarihSaatMetni = cekim.tarih;
+        if(cekim.saat) tarihSaatMetni += ` / ⏰ ${cekim.saat}`;
 
-        // Mevcut durumu tespit edip butonları oluşturma
+        // Buton ve Durum Yönetimi
         const guncelDurum = cekim.durum || "Yeni İş";
         const adimIndex = isAdimlari.indexOf(guncelDurum) !== -1 ? isAdimlari.indexOf(guncelDurum) : 0;
         
@@ -180,7 +318,7 @@
           adimButonlariHTML += `<button type="button" class="btn-adim btn-geri" onclick="durumDegistir(${cekim.id}, '${isAdimlari[adimIndex - 1]}')" title="Geri Al">⏪</button>`;
         }
         if (ileriGidebilir) {
-          adimButonlariHTML += `<button type="button" class="btn-adim btn-ileri" onclick="durumDegistir(${cekim.id}, '${isAdimlari[adimIndex + 1]}')">İleri: ${isAdimlari[adimIndex + 1]} ⏩</button>`;
+          adimButonlariHTML += `<button type="button" class="btn-adim btn-ileri" onclick="durumDegistir(${cekim.id}, '${isAdimlari[adimIndex + 1]}')">${isAdimlari[adimIndex + 1]} ⏩</button>`;
         }
         adimButonlariHTML += `</div>`;
 
@@ -189,12 +327,13 @@
           ${adimButonlariHTML}
           <div style="display: flex; gap: 20px; flex-wrap: wrap;">
             <div style="flex: 2; min-width: 250px;">
-              <p><strong>Tarih:</strong> ${cekim.tarih}</p>
+              <p><strong>Tarih:</strong> ${tarihSaatMetni}</p>
+              <p><strong>Yer:</strong> 📍 ${gosterilecekLokasyon}</p>
               <p><strong>Notlar:</strong> ${cekim.notlar || '-'}</p>
             </div>
             <div class="${finansArkaPlan}" style="flex: 1; min-width: 200px;">
-              <p>💰 Anlaşılan Fiyat: ${cekim.fiyat} ₺</p>
-              <p>✅ Alınan Ödeme: ${cekim.alinan_odeme} ₺</p>
+              <p>💰 Anlaşılan: ${cekim.fiyat} ₺</p>
+              <p>✅ Alınan: ${cekim.alinan_odeme} ₺</p>
               <p class="${bakiyeSinifi}">⚠️ Kalan Bakiye: ${kalanBakiye} ₺</p>
             </div>
           </div>
@@ -211,22 +350,20 @@
       }
     }
 
+    // İlk yüklemede fonksiyonları çalıştır
+    lokasyonlariGetir();
     cekimleriGetir();
     window.cekimleriGetir = cekimleriGetir;
 
-    // Durum Değiştirme Fonksiyonu
     window.durumDegistir = async function(id, yeniDurum) {
       const { error } = await supabase.from('cekimler').update({ durum: yeniDurum }).eq('id', id);
-      if (error) {
-        alert("Durum güncellenirken hata oluştu: " + error.message);
-      } else {
-        cekimleriGetir(); // Sadece listeyi yenile
-      }
+      if (!error) cekimleriGetir(); 
     };
 
     function duzenlemeIptal() {
       guncellenecekCekimId = null;
       cekimForm.reset();
+      lokasyonKontrol(); // Diğer lokasyon alanını kapat
       
       document.getElementById('formBaslik').innerText = "📸 Yeni Çekim Ekle";
       document.getElementById('kaydetButonu').innerText = "Çekimi Kaydet";
@@ -240,13 +377,15 @@
       
       const baslik = document.getElementById('baslik').value;
       const tarih = document.getElementById('tarih').value;
+      const saat = document.getElementById('saat').value;
+      const lokasyon = document.getElementById('lokasyon').value;
+      const lokasyon_diger = document.getElementById('lokasyon_diger').value;
       const fiyat = document.getElementById('fiyat').value || 0;
       const alinan_odeme = document.getElementById('alinan_odeme').value || 0;
       const notlar = document.getElementById('notlar').value;
 
-      const kayitVerisi = { baslik, tarih, fiyat, alinan_odeme, notlar };
+      const kayitVerisi = { baslik, tarih, saat, lokasyon, lokasyon_diger, fiyat, alinan_odeme, notlar };
       
-      // Eğer yeni kayıtsa varsayılan olarak durum ataması yap
       if (!guncellenecekCekimId) {
         kayitVerisi.durum = "Yeni İş";
       }
@@ -274,6 +413,10 @@
       
       document.getElementById('baslik').value = cekim.baslik;
       document.getElementById('tarih').value = cekim.tarih;
+      document.getElementById('saat').value = cekim.saat || '';
+      document.getElementById('lokasyon').value = cekim.lokasyon || '';
+      lokasyonKontrol(); // Diğer seçilmişse alanı açar
+      document.getElementById('lokasyon_diger').value = cekim.lokasyon_diger || '';
       document.getElementById('fiyat').value = cekim.fiyat;
       document.getElementById('alinan_odeme').value = cekim.alinan_odeme;
       document.getElementById('notlar').value = cekim.notlar;
@@ -285,14 +428,14 @@
       document.getElementById('kaydetButonu').style.backgroundColor = "#f39c12";
       document.getElementById('iptalButonu').style.display = "block";
       
+      sekmeDegistir('anaSayfa'); // Ayarlar sayfasından düzenleye basılırsa formu açar
       window.scrollTo({ top: 0, behavior: 'smooth' }); 
     };
 
     window.cekimSil = async function(id) {
       if (confirm("Bu çekim kaydını silmek istediğinize emin misiniz?")) {
         const { error } = await supabase.from('cekimler').delete().eq('id', id);
-        if (error) alert("Silme başarısız: " + error.message);
-        else cekimleriGetir(); 
+        if (!error) cekimleriGetir(); 
       }
     };
   </script>
