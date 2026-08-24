@@ -11,35 +11,45 @@
     .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
     .form-group { margin-bottom: 15px; flex: 1; min-width: 200px; }
     label { display: block; font-weight: bold; margin-bottom: 5px; }
-    input[type="text"], input[type="date"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
-    button { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: background 0.3s; }
-    button:hover { background-color: #2980b9; }
+    input[type="text"], input[type="date"], input[type="number"], textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
     
-    #iptalButonu { background-color: #7f8c8d; margin-top: 10px; display: none; }
+    /* Ana Form Butonları */
+    .btn-ana { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: background 0.3s; }
+    .btn-ana:hover { background-color: #2980b9; }
+    #iptalButonu { background-color: #7f8c8d; margin-top: 10px; display: none; width: 100%; padding: 10px 20px; border: none; border-radius: 4px; color: white; font-weight: bold; cursor: pointer;}
     #iptalButonu:hover { background-color: #95a5a6; }
 
+    /* Liste ve Kart Tasarımları */
     .cekim-listesi { margin-top: 30px; }
     .filtre-alani { background: #ecf0f1; padding: 10px; border-radius: 4px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .filtre-alani select { width: auto; flex: 1; min-width: 200px; }
 
-    .cekim-karti { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 15px; border-radius: 4px; position: relative; transition: all 0.3s ease;}
+    .cekim-karti { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 15px; border-radius: 4px; transition: all 0.3s ease;}
     .cekim-karti h3 { margin: 0 0 10px 0; color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;}
     .cekim-karti p { margin: 5px 0; font-size: 14px; }
     
-    /* İşlem bitenleri ve ödemesi tamamlananları yeşil gösterme tasarımı */
     .kart-tamamlandi { background-color: #ebfaeb; border-left: 5px solid #27ae60; }
     .kart-tamamlandi h3 { color: #27ae60; border-bottom: 1px solid #c3e6cb; }
     
-    .durum-etiketi { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #34495e; color: white; margin-bottom: 10px; }
+    /* Adım ve Durum Yöneticisi CSS */
+    .durum-alani { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .durum-etiketi { display: inline-block; padding: 5px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; background: #34495e; color: white; }
+    .btn-adim { padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; border: none; font-weight: bold; }
+    .btn-geri { background-color: #bdc3c7; color: #2c3e50; }
+    .btn-geri:hover { background-color: #95a5a6; }
+    .btn-ileri { background-color: #2ecc71; color: white; }
+    .btn-ileri:hover { background-color: #27ae60; }
 
+    /* Finans CSS */
     .finans-ozet { background: #e8f6f3; padding: 10px; border-radius: 4px; margin-top: 10px; font-weight: bold; color: #16a085; }
     .finans-tamam { background: #d5f5e3; color: #1e8449; }
     .bakiye-kirmizi { color: #c0392b; }
 
+    /* Aksiyon Butonları (Düzenle/Sil) */
     .aksiyon-butonlari { display: flex; gap: 10px; margin-top: 15px; }
-    .btn-duzenle { background-color: #f39c12; padding: 6px 12px; font-size: 13px; width: auto; }
+    .btn-duzenle { background-color: #f39c12; padding: 6px 12px; font-size: 13px; color: white; border: none; border-radius: 4px; cursor: pointer;}
     .btn-duzenle:hover { background-color: #d68910; }
-    .btn-sil { background-color: #e74c3c; padding: 6px 12px; font-size: 13px; width: auto; }
+    .btn-sil { background-color: #e74c3c; padding: 6px 12px; font-size: 13px; color: white; border: none; border-radius: 4px; cursor: pointer;}
     .btn-sil:hover { background-color: #c0392b; }
   </style>
 </head>
@@ -49,23 +59,14 @@
     <h1 id="formBaslik">📸 Yeni Çekim Ekle</h1>
     
     <form id="cekimForm">
-      <div class="form-group">
-        <label for="baslik">Proje / Çekim Adı</label>
-        <input type="text" id="baslik" required placeholder="Örn: Kafe Tanıtım Videosu">
-      </div>
-      
       <div class="form-row">
-        <div class="form-group">
+        <div class="form-group" style="flex: 2;">
+          <label for="baslik">Proje / Çekim Adı</label>
+          <input type="text" id="baslik" required placeholder="Örn: Kafe Tanıtım Videosu">
+        </div>
+        <div class="form-group" style="flex: 1;">
           <label for="tarih">Çekim Tarihi</label>
           <input type="date" id="tarih" required>
-        </div>
-        <div class="form-group">
-          <label for="ekipman">Kullanılan Ekipman</label>
-          <select id="ekipman">
-            <option value="Canon 5D Mark IV">Canon 5D Mark IV</option>
-            <option value="DJI Osmo Pocket 3">DJI Osmo Pocket 3</option>
-            <option value="Karma Ekipman">Karma Ekipman (Kamera + Gimbal/Aksiyon)</option>
-          </select>
         </div>
       </div>
 
@@ -80,24 +81,12 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="durum">İşin Durumu</label>
-          <select id="durum">
-            <option value="Yeni Kayıt / Başlamadı">Yeni Kayıt / Başlamadı</option>
-            <option value="Lightroom'da RAW İşleniyor">Lightroom'da RAW İşleniyor</option>
-            <option value="Premiere Pro'da Kurguda">Premiere Pro'da Kurguda</option>
-            <option value="Müşteri Onayı Bekleniyor">Müşteri Onayı Bekleniyor</option>
-            <option value="Teslim Edildi">Teslim Edildi</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="notlar">Ekstra Notlar</label>
-          <textarea id="notlar" rows="2" placeholder="Örn: Renkler sıcak isteniyor"></textarea>
-        </div>
+      <div class="form-group">
+        <label for="notlar">Ekstra Notlar</label>
+        <textarea id="notlar" rows="2" placeholder="Örn: Renkler sıcak isteniyor, fatura kesilecek vb."></textarea>
       </div>
 
-      <button type="submit" id="kaydetButonu">Çekimi Kaydet</button>
+      <button type="submit" id="kaydetButonu" class="btn-ana">Çekimi Kaydet</button>
       <button type="button" id="iptalButonu" onclick="duzenlemeIptal()">Düzenlemeyi İptal Et</button>
     </form>
 
@@ -109,7 +98,7 @@
         <select id="listeFiltresi" onchange="cekimleriGetir()">
           <option value="tumu">Tüm Çekimleri Göster</option>
           <option value="bakiye">Sadece Ödemesi Kalanları Göster</option>
-          <option value="kurgu">Sadece Kurguda / İşlemde Olanları Göster</option>
+          <option value="kurgu">Sadece Teslim Edilmeyenleri (İşlemdekileri) Göster</option>
           <option value="bitenler">Sadece Teslim Edilenleri Göster</option>
         </select>
       </div>
@@ -131,7 +120,15 @@
     
     let guncellenecekCekimId = null;
 
-    // Verileri çekip ekrana basan ana fonksiyon
+    // İş Akışı Adımları
+    const isAdimlari = [
+      "Yeni İş", 
+      "Çekim Bitti", 
+      "Fotoğraflar Düzenlendi", 
+      "Kurgusu Yapıldı", 
+      "Teslim Edildi"
+    ];
+
     async function cekimleriGetir() {
       const filtre = document.getElementById('listeFiltresi') ? document.getElementById('listeFiltresi').value : 'tumu';
       const { data, error } = await supabase.from('cekimler').select('*').order('kayit_tarihi', { ascending: false });
@@ -161,23 +158,38 @@
 
         const kart = document.createElement('div');
         
-        // İş teslim edildiyse ve ödeme bittiyse (veya bedavaysa) yeşil yap
         const isTamamlandi = (cekim.durum === 'Teslim Edildi' && kalanBakiye <= 0);
         kart.className = isTamamlandi ? 'cekim-karti kart-tamamlandi' : 'cekim-karti';
         
         const bakiyeSinifi = kalanBakiye > 0 ? 'bakiye-kirmizi' : '';
         const finansArkaPlan = isTamamlandi ? 'finans-ozet finans-tamam' : 'finans-ozet';
 
-        // Tırnak işaretlerini kaçırarak JSON string oluşturma
         const cekimJSON = JSON.stringify(cekim).replace(/"/g, '&quot;');
+
+        // Mevcut durumu tespit edip butonları oluşturma
+        const guncelDurum = cekim.durum || "Yeni İş";
+        const adimIndex = isAdimlari.indexOf(guncelDurum) !== -1 ? isAdimlari.indexOf(guncelDurum) : 0;
+        
+        const geriyeGidebilir = adimIndex > 0;
+        const ileriGidebilir = adimIndex < isAdimlari.length - 1;
+
+        let adimButonlariHTML = `<div class="durum-alani">
+          <span class="durum-etiketi">${guncelDurum}</span>`;
+        
+        if (geriyeGidebilir) {
+          adimButonlariHTML += `<button type="button" class="btn-adim btn-geri" onclick="durumDegistir(${cekim.id}, '${isAdimlari[adimIndex - 1]}')" title="Geri Al">⏪</button>`;
+        }
+        if (ileriGidebilir) {
+          adimButonlariHTML += `<button type="button" class="btn-adim btn-ileri" onclick="durumDegistir(${cekim.id}, '${isAdimlari[adimIndex + 1]}')">İleri: ${isAdimlari[adimIndex + 1]} ⏩</button>`;
+        }
+        adimButonlariHTML += `</div>`;
 
         kart.innerHTML = `
           <h3>${cekim.baslik}</h3>
-          <span class="durum-etiketi">${cekim.durum || 'Belirtilmedi'}</span>
+          ${adimButonlariHTML}
           <div style="display: flex; gap: 20px; flex-wrap: wrap;">
             <div style="flex: 2; min-width: 250px;">
               <p><strong>Tarih:</strong> ${cekim.tarih}</p>
-              <p><strong>Ekipman:</strong> ${cekim.ekipman}</p>
               <p><strong>Notlar:</strong> ${cekim.notlar || '-'}</p>
             </div>
             <div class="${finansArkaPlan}" style="flex: 1; min-width: 200px;">
@@ -199,13 +211,19 @@
       }
     }
 
-    // Sayfa açıldığında verileri getir
     cekimleriGetir();
-
-    // HTML içinden çağrılabilmesi için global window objesine tanımlıyoruz
     window.cekimleriGetir = cekimleriGetir;
 
-    // Düzenlemeyi iptal etme fonksiyonu
+    // Durum Değiştirme Fonksiyonu
+    window.durumDegistir = async function(id, yeniDurum) {
+      const { error } = await supabase.from('cekimler').update({ durum: yeniDurum }).eq('id', id);
+      if (error) {
+        alert("Durum güncellenirken hata oluştu: " + error.message);
+      } else {
+        cekimleriGetir(); // Sadece listeyi yenile
+      }
+    };
+
     function duzenlemeIptal() {
       guncellenecekCekimId = null;
       cekimForm.reset();
@@ -217,27 +235,28 @@
     }
     window.duzenlemeIptal = duzenlemeIptal;
 
-    // Form Gönderme (Ekleme / Güncelleme)
     cekimForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       
       const baslik = document.getElementById('baslik').value;
       const tarih = document.getElementById('tarih').value;
-      const ekipman = document.getElementById('ekipman').value;
-      const durum = document.getElementById('durum').value;
       const fiyat = document.getElementById('fiyat').value || 0;
       const alinan_odeme = document.getElementById('alinan_odeme').value || 0;
       const notlar = document.getElementById('notlar').value;
 
-      const kayitVerisi = { baslik, tarih, ekipman, durum, fiyat, alinan_odeme, notlar };
+      const kayitVerisi = { baslik, tarih, fiyat, alinan_odeme, notlar };
+      
+      // Eğer yeni kayıtsa varsayılan olarak durum ataması yap
+      if (!guncellenecekCekimId) {
+        kayitVerisi.durum = "Yeni İş";
+      }
+
       let islemHatasi = null;
 
       if (guncellenecekCekimId) {
-        // ID varsa Güncelle
         const { error } = await supabase.from('cekimler').update(kayitVerisi).eq('id', guncellenecekCekimId);
         islemHatasi = error;
       } else {
-        // ID yoksa Ekle
         const { error } = await supabase.from('cekimler').insert([kayitVerisi]);
         islemHatasi = error;
       }
@@ -246,18 +265,15 @@
         alert("İşlem sırasında hata oluştu: " + islemHatasi.message);
       } else {
         duzenlemeIptal();
-        cekimleriGetir(); // Listeyi anında yeniler
+        cekimleriGetir(); 
       }
     });
 
-    // Düzenleme Moduna Geçiş
     window.cekimDuzenlemeModu = function(cekimJSONStr) {
       const cekim = JSON.parse(cekimJSONStr);
       
       document.getElementById('baslik').value = cekim.baslik;
       document.getElementById('tarih').value = cekim.tarih;
-      document.getElementById('ekipman').value = cekim.ekipman;
-      document.getElementById('durum').value = cekim.durum || 'Yeni Kayıt / Başlamadı';
       document.getElementById('fiyat').value = cekim.fiyat;
       document.getElementById('alinan_odeme').value = cekim.alinan_odeme;
       document.getElementById('notlar').value = cekim.notlar;
@@ -272,12 +288,11 @@
       window.scrollTo({ top: 0, behavior: 'smooth' }); 
     };
 
-    // Silme İşlemi
     window.cekimSil = async function(id) {
       if (confirm("Bu çekim kaydını silmek istediğinize emin misiniz?")) {
         const { error } = await supabase.from('cekimler').delete().eq('id', id);
         if (error) alert("Silme başarısız: " + error.message);
-        else cekimleriGetir(); // Silme işleminden sonra anında listeyi yeniler
+        else cekimleriGetir(); 
       }
     };
   </script>
