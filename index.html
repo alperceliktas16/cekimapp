@@ -15,20 +15,27 @@
     button { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: background 0.3s; }
     button:hover { background-color: #2980b9; }
     
-    /* İptal Butonu Stili */
     #iptalButonu { background-color: #7f8c8d; margin-top: 10px; display: none; }
     #iptalButonu:hover { background-color: #95a5a6; }
 
     .cekim-listesi { margin-top: 30px; }
-    .cekim-karti { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 15px; border-radius: 4px; position: relative;}
+    .filtre-alani { background: #ecf0f1; padding: 10px; border-radius: 4px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+    .filtre-alani select { width: auto; flex: 1; }
+
+    .cekim-karti { background: #f9f9f9; border-left: 5px solid #3498db; padding: 15px; margin-bottom: 15px; border-radius: 4px; position: relative; transition: all 0.3s ease;}
     .cekim-karti h3 { margin: 0 0 10px 0; color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;}
     .cekim-karti p { margin: 5px 0; font-size: 14px; }
     
-    /* Finansal Bilgi Alanı */
+    /* İşlem bitenleri ve ödemesi tamamlananları yeşil gösterme tasarımı */
+    .kart-tamamlandi { background-color: #ebfaeb; border-left: 5px solid #27ae60; }
+    .kart-tamamlandi h3 { color: #27ae60; }
+    
+    .durum-etiketi { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #34495e; color: white; margin-bottom: 10px; }
+
     .finans-ozet { background: #e8f6f3; padding: 10px; border-radius: 4px; margin-top: 10px; font-weight: bold; color: #16a085; }
+    .finans-tamam { background: #d5f5e3; color: #1e8449; }
     .bakiye-kirmizi { color: #c0392b; }
 
-    /* Kart İçi Aksiyon Butonları */
     .aksiyon-butonlari { display: flex; gap: 10px; margin-top: 15px; }
     .btn-duzenle { background-color: #f39c12; padding: 6px 12px; font-size: 13px; width: auto; }
     .btn-duzenle:hover { background-color: #d68910; }
@@ -73,9 +80,21 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="notlar">Notlar (Post-Prodüksiyon Durumu vb.)</label>
-        <textarea id="notlar" rows="3" placeholder="Örn: RAW fotoğraflar işlenecek / Premiere'de kurgulanacak"></textarea>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="durum">İşin Durumu</label>
+          <select id="durum">
+            <option value="Yeni Kayıt / Başlamadı">Yeni Kayıt / Başlamadı</option>
+            <option value="Lightroom'da RAW İşleniyor">Lightroom'da RAW İşleniyor</option>
+            <option value="Premiere Pro'da Kurguda">Premiere Pro'da Kurguda</option>
+            <option value="Müşteri Onayı Bekleniyor">Müşteri Onayı Bekleniyor</option>
+            <option value="Teslim Edildi">Teslim Edildi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notlar">Ekstra Notlar</label>
+          <textarea id="notlar" rows="2" placeholder="Örn: Renkler sıcak isteniyor"></textarea>
+        </div>
       </div>
 
       <button type="submit" id="kaydetButonu">Çekimi Kaydet</button>
@@ -84,6 +103,17 @@
 
     <div class="cekim-listesi">
       <h2>Son Çekimler</h2>
+      
+      <div class="filtre-alani">
+        <strong>Filtrele:</strong>
+        <select id="listeFiltresi" onchange="cekimleriGetir()">
+          <option value="tumu">Tüm Çekimleri Göster</option>
+          <option value="bakiye">Sadece Ödemesi Kalanları Göster</option>
+          <option value="kurgu">Sadece Kurguda / İşlemde Olanları Göster</option>
+          <option value="bitenler">Sadece Teslim Edilenleri Göster</option>
+        </select>
+      </div>
+
       <div id="listeKapsayici">Yükleniyor...</div>
     </div>
   </div>
@@ -91,7 +121,6 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-    // Kendi veritabanı bilgilerin
     const supabaseUrl = 'https://uewlbulxuaxqnxaejivx.supabase.co'
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVld2xidWx4dWF4cW54YWVqaXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1NTk5MjcsImV4cCI6MjEwMzEzNTkyN30.-mtXtKxv1ZOuOTnaXzhr0Tp5uwiueO71al1qNjbSHqE'
     const supabase = createClient(supabaseUrl, supabaseKey)
@@ -99,32 +128,28 @@
     const cekimForm = document.getElementById('cekimForm');
     const listeKapsayici = document.getElementById('listeKapsayici');
     
-    // Düzenleme durumu takibi için değişken
     let guncellenecekCekimId = null;
 
     cekimleriGetir();
 
-    // Form Gönderme (Ekleme / Güncelleme)
     cekimForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       
       const baslik = document.getElementById('baslik').value;
       const tarih = document.getElementById('tarih').value;
       const ekipman = document.getElementById('ekipman').value;
+      const durum = document.getElementById('durum').value;
       const fiyat = document.getElementById('fiyat').value || 0;
       const alinan_odeme = document.getElementById('alinan_odeme').value || 0;
       const notlar = document.getElementById('notlar').value;
 
-      const kayitVerisi = { baslik, tarih, ekipman, fiyat, alinan_odeme, notlar };
-
+      const kayitVerisi = { baslik, tarih, ekipman, durum, fiyat, alinan_odeme, notlar };
       let islemHatasi = null;
 
       if (guncellenecekCekimId) {
-        // ID varsa GÜNCELLEME yap
         const { error } = await supabase.from('cekimler').update(kayitVerisi).eq('id', guncellenecekCekimId);
         islemHatasi = error;
       } else {
-        // ID yoksa YENİ KAYIT ekle
         const { error } = await supabase.from('cekimler').insert([kayitVerisi]);
         islemHatasi = error;
       }
@@ -132,13 +157,13 @@
       if (islemHatasi) {
         alert("İşlem sırasında hata oluştu: " + islemHatasi.message);
       } else {
-        duzenlemeIptal(); // Formu sıfırla ve butonları eski haline getir
-        cekimleriGetir(); // Listeyi yenile
+        duzenlemeIptal();
+        cekimleriGetir(); 
       }
     });
 
-    // Verileri Getirme ve Ekrana Çizme
-    async function cekimleriGetir() {
+    window.cekimleriGetir = async function() {
+      const filtre = document.getElementById('listeFiltresi').value;
       const { data, error } = await supabase.from('cekimler').select('*').order('kayit_tarihi', { ascending: false });
 
       if (error) {
@@ -152,28 +177,42 @@
       }
 
       listeKapsayici.innerHTML = '';
-      data.forEach(cekim => {
-        const kart = document.createElement('div');
-        kart.className = 'cekim-karti';
-        
-        const kalanBakiye = cekim.fiyat - cekim.alinan_odeme;
-        const bakiyeSinifi = kalanBakiye > 0 ? 'bakiye-kirmizi' : '';
+      let gosterilenKayitSayisi = 0;
 
-        // Tüm verileri JSON olarak butona gömüyoruz ki düzenlerken kolayca alabilelim
+      data.forEach(cekim => {
+        const kalanBakiye = cekim.fiyat - cekim.alinan_odeme;
+        
+        // Filtreleme Mantığı
+        if (filtre === 'bakiye' && kalanBakiye <= 0) return;
+        if (filtre === 'kurgu' && cekim.durum === 'Teslim Edildi') return;
+        if (filtre === 'bitenler' && cekim.durum !== 'Teslim Edildi') return;
+
+        gosterilenKayitSayisi++;
+
+        const kart = document.createElement('div');
+        
+        // İş teslim edildiyse ve ödeme bittiyse (veya bedavaysa) yeşil yap
+        const isTamamlandi = (cekim.durum === 'Teslim Edildi' && kalanBakiye <= 0);
+        kart.className = isTamamlandi ? 'cekim-karti kart-tamamlandi' : 'cekim-karti';
+        
+        const bakiyeSinifi = kalanBakiye > 0 ? 'bakiye-kirmizi' : '';
+        const finansArkaPlan = isTamamlandi ? 'finans-ozet finans-tamam' : 'finans-ozet';
+
         const cekimJSON = JSON.stringify(cekim).replace(/"/g, '&quot;');
 
         kart.innerHTML = `
           <h3>${cekim.baslik}</h3>
-          <div style="display: flex; gap: 20px;">
-            <div>
+          <span class="durum-etiketi">${cekim.durum || 'Belirtilmedi'}</span>
+          <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex: 2; min-width: 250px;">
               <p><strong>Tarih:</strong> ${cekim.tarih}</p>
               <p><strong>Ekipman:</strong> ${cekim.ekipman}</p>
-              <p><strong>Not:</strong> ${cekim.notlar || '-'}</p>
+              <p><strong>Notlar:</strong> ${cekim.notlar || '-'}</p>
             </div>
-            <div class="finans-ozet">
-              <p>💰 Toplam Fiyat: ${cekim.fiyat} ₺</p>
-              <p>✅ Alınan: ${cekim.alinan_odeme} ₺</p>
-              <p class="${bakiyeSinifi}">⚠️ Kalan: ${kalanBakiye} ₺</p>
+            <div class="${finansArkaPlan}" style="flex: 1; min-width: 200px;">
+              <p>💰 Anlaşılan Fiyat: ${cekim.fiyat} ₺</p>
+              <p>✅ Alınan Ödeme: ${cekim.alinan_odeme} ₺</p>
+              <p class="${bakiyeSinifi}">⚠️ Kalan Bakiye: ${kalanBakiye} ₺</p>
             </div>
           </div>
           <div class="aksiyon-butonlari">
@@ -183,33 +222,33 @@
         `;
         listeKapsayici.appendChild(kart);
       });
+
+      if (gosterilenKayitSayisi === 0) {
+        listeKapsayici.innerHTML = '<p>Bu filtreye uygun kayıt bulunamadı.</p>';
+      }
     }
 
-    // Düzenleme Moduna Geçiş (Global Fonksiyon)
     window.cekimDuzenlemeModu = function(cekimJSONStr) {
       const cekim = JSON.parse(cekimJSONStr);
       
-      // Form alanlarını doldur
       document.getElementById('baslik').value = cekim.baslik;
       document.getElementById('tarih').value = cekim.tarih;
       document.getElementById('ekipman').value = cekim.ekipman;
+      document.getElementById('durum').value = cekim.durum || 'Yeni Kayıt / Başlamadı';
       document.getElementById('fiyat').value = cekim.fiyat;
       document.getElementById('alinan_odeme').value = cekim.alinan_odeme;
       document.getElementById('notlar').value = cekim.notlar;
 
-      // Güncelleme takibi için ID'yi kaydet
       guncellenecekCekimId = cekim.id;
 
-      // Arayüzü güncelleme moduna çevir
       document.getElementById('formBaslik').innerText = "✏️ Çekimi Düzenle";
       document.getElementById('kaydetButonu').innerText = "Değişiklikleri Güncelle";
       document.getElementById('kaydetButonu').style.backgroundColor = "#f39c12";
       document.getElementById('iptalButonu').style.display = "block";
       
-      window.scrollTo(0, 0); // Sayfanın en üstüne (forma) kaydır
+      window.scrollTo(0, 0); 
     };
 
-    // Düzenlemeyi İptal Etme / Formu Sıfırlama (Global Fonksiyon)
     window.duzenlemeIptal = function() {
       guncellenecekCekimId = null;
       cekimForm.reset();
@@ -220,12 +259,11 @@
       document.getElementById('iptalButonu').style.display = "none";
     };
 
-    // Silme İşlemi (Global Fonksiyon)
     window.cekimSil = async function(id) {
       if (confirm("Bu çekim kaydını silmek istediğinize emin misiniz?")) {
         const { error } = await supabase.from('cekimler').delete().eq('id', id);
         if (error) alert("Silme başarısız: " + error.message);
-        else cekimleriGetir();
+        else window.cekimleriGetir();
       }
     };
   </script>
