@@ -1,20 +1,18 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <!-- Manifest Bağlantısı (Android için tam ekran) -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Çekim Kayıt Sistemi</title>
+
+  <!-- PWA (Tam Ekran Uygulama) Ayarları -->
   <link rel="manifest" href="manifest.json">
-  
-  <!-- Tarayıcı Sekmesi İkonu (Favicon) -->
   <link rel="icon" type="image/png" href="icon.png">
-  
-  <!-- Apple (iOS) İçin Tam Ekran ve İkon Ayarları -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ÇekimApp">
   <link rel="apple-touch-icon" href="icon.png">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Çekim Kayıt Sistemi</title>
+
   <style>
     /* Genel Sıfırlama */
     * { box-sizing: border-box; }
@@ -22,10 +20,12 @@
     
     .container { max-width: 800px; margin: 0 auto; background: #f0f2f5; padding: 10px; min-height: 100vh; }
     
-    /* Sekme Menüsü (Mobil Odaklı) */
-    .sekme-menusu { display: flex; margin-bottom: 15px; background: white; border-radius: 8px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 10px; z-index: 100; }
-    .sekme-btn { flex: 1; background: transparent; border: none; padding: 10px 4px; font-size: 13px; font-weight: bold; cursor: pointer; color: #6c757d; border-radius: 6px; transition: 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Sekme Menüsü (Sağa Sola Kaydırılabilir Mobil Odaklı) */
+    .sekme-menusu { display: flex; overflow-x: auto; margin-bottom: 15px; background: white; border-radius: 8px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 10px; z-index: 100; -ms-overflow-style: none; scrollbar-width: none; }
+    .sekme-menusu::-webkit-scrollbar { display: none; }
+    .sekme-btn { flex: 0 0 auto; min-width: 85px; background: transparent; border: none; padding: 10px 8px; font-size: 13px; font-weight: bold; cursor: pointer; color: #6c757d; border-radius: 6px; transition: 0.2s; white-space: nowrap; text-align: center; }
     .sekme-btn.aktif { background: #3498db; color: white; box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3); }
+    
     .sayfa-icerik { display: none; animation: fadeIn 0.3s ease; }
     .sayfa-icerik.aktif-sayfa { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -41,7 +41,7 @@
     .btn-ana { background-color: #2ecc71; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; box-shadow: 0 2px 4px rgba(46, 204, 113, 0.3); }
     #iptalButonu { background-color: #95a5a6; color: white; margin-top: 8px; display: none; width: 100%; padding: 10px; border: none; border-radius: 6px; font-weight: bold; }
 
-    /* --- ULTRA KOMPAKT KART TASARIMI --- */
+    /* Kart Tasarımı */
     .baslik-serit { font-size: 14px; color: #7f8c8d; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; }
     
     .cekim-karti { background: white; padding: 10px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #3498db; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -60,13 +60,28 @@
     .bakiye-var { color: #e74c3c; }
     .bakiye-yok { color: #27ae60; }
 
-    /* Kart Aksiyon (Butonlar) Barı */
+    /* Kart Aksiyon Butonları */
     .k-butonlar { display: flex; gap: 5px; margin-top: 8px; }
     .b-mini { flex: 1; padding: 8px 2px; font-size: 11px; font-weight: bold; border: none; border-radius: 4px; color: white; cursor: pointer; text-align: center; }
     .b-geri { background: #bdc3c7; color: #2c3e50; flex: 0.5; }
     .b-ileri { background: #3498db; }
     .b-duz { background: #f1c40f; color: #8a6d3b; flex: 0.4; }
     .b-sil { background: #e74c3c; flex: 0.4; }
+
+    /* Takvim Tasarımı */
+    .takvim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: white; padding: 10px; border-radius: 8px;}
+    .takvim-header button { background: #ecf0f1; border: none; padding: 6px 15px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; color: #2c3e50;}
+    .takvim-hafta { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; font-size: 12px; color: #7f8c8d; margin-bottom: 5px; }
+    .takvim-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .takvim-hucre { background: white; border-radius: 6px; padding: 12px 0; text-align: center; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid #eee; transition: 0.2s; }
+    .takvim-hucre.bos { background: transparent; border: none; pointer-events: none; }
+    
+    .takvim-aktif { background: #3498db; color: white; font-weight: bold; border-color: #2980b9;}
+    .takvim-biten { background: #27ae60; color: white; font-weight: bold; border-color: #219653;}
+    .takvim-secili { border: 2px solid #2c3e50 !important; transform: scale(1.05); }
+
+    .takvim-detay-kutu { background: white; padding: 12px; border-left: 4px solid #3498db; margin-bottom: 8px; border-radius: 6px; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);}
+    .takvim-detay-tamam { border-left-color: #27ae60; background: #fafffa; }
 
     /* Ayarlar ve Filtre */
     .filtre-select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px; margin-bottom: 15px; background: white; }
@@ -87,6 +102,7 @@
     <div class="sekme-menusu">
       <button class="sekme-btn aktif" onclick="sekmeDegistir('anaSayfa')">📁 Yeni İşler</button>
       <button class="sekme-btn" onclick="sekmeDegistir('gecmisSayfasi')">🗄️ Geçmiş</button>
+      <button class="sekme-btn" onclick="sekmeDegistir('takvimSayfasi')">📅 Takvim</button>
       <button class="sekme-btn" onclick="sekmeDegistir('ayarlarSayfasi')">⚙️ Ayarlar</button>
     </div>
 
@@ -145,12 +161,12 @@
       <div id="listeKapsayiciYeni">Yükleniyor...</div>
     </div>
 
-    <!-- 2. SAYFA: GEÇMİŞ / DEVAM EDENLER -->
+    <!-- 2. SAYFA: GEÇMİŞ -->
     <div id="gecmisSayfasi" class="sayfa-icerik">
-      <select id="listeFiltresi" class="filtre-select" onchange="cekimleriGetir()">
+      <select id="listeFiltresi" class="filtre-select" onchange="arayuzuGuncelle()">
         <option value="tumu">Tüm Geçmiş ve İşlemdekiler</option>
         <option value="bakiye">Sadece Ödemesi Kalanlar</option>
-        <option value="kurgu">Sadece Teslim Bekleyenler (Sürecdekiler)</option>
+        <option value="kurgu">Sadece Teslim Bekleyenler (Süreçtekiler)</option>
         <option value="bitenler">Sadece Tamamen Teslim Edilenler</option>
       </select>
       
@@ -158,7 +174,25 @@
       <div id="listeKapsayiciGecmis">Yükleniyor...</div>
     </div>
 
-    <!-- 3. SAYFA: AYARLAR -->
+    <!-- 3. SAYFA: TAKVİM -->
+    <div id="takvimSayfasi" class="sayfa-icerik">
+      <div class="takvim-header">
+        <button onclick="ayDegistir(-1)">⬅️</button>
+        <h3 id="takvimAyYil" style="margin:0; font-size:16px;">Ağustos 2026</h3>
+        <button onclick="ayDegistir(1)">➡️</button>
+      </div>
+      <div class="takvim-hafta">
+        <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+      </div>
+      <div id="takvimGrid" class="takvim-grid"></div>
+      
+      <div id="takvimDetayKapsayici" style="margin-top:20px;">
+        <div class="baslik-serit" id="seciliGunBaslik">Tarih Seçin</div>
+        <div id="takvimDetayIcerik"><p style="font-size:13px; color:#777;">Bir gün seçerek o günkü işleri görebilirsiniz.</p></div>
+      </div>
+    </div>
+
+    <!-- 4. SAYFA: AYARLAR -->
     <div id="ayarlarSayfasi" class="sayfa-icerik">
       <div class="form-kutu">
         <h2 style="font-size: 16px; margin-top:0; color:#2c3e50;">⚙️ Yer Ayarları</h2>
@@ -185,19 +219,28 @@
     const listeKapsayiciYeni = document.getElementById('listeKapsayiciYeni');
     const listeKapsayiciGecmis = document.getElementById('listeKapsayiciGecmis');
     const lokasyonSelect = document.getElementById('lokasyon');
+    
     let guncellenecekCekimId = null;
+    let tumCekimler = []; // Takvim ve listeler için ana veri deposu
+    
+    // Takvim Değişkenleri
+    let takvimTarihi = new Date();
+    let seciliTarih = null;
 
     const isAdimlari = ["Yeni İş", "Çekim Bitti", "Fotoğraflar Düzenlendi", "Kurgusu Yapıldı", "Teslim Edildi"];
 
-    // SEKME YÖNETİMİ
+    // 1. SEKME YÖNETİMİ
     window.sekmeDegistir = function(sekmeId) {
       document.querySelectorAll('.sayfa-icerik').forEach(el => el.classList.remove('aktif-sayfa'));
       document.querySelectorAll('.sekme-btn').forEach(el => el.classList.remove('aktif'));
       document.getElementById(sekmeId).classList.add('aktif-sayfa');
       event.currentTarget.classList.add('aktif');
+      
+      // Takvim sekmesine geçildiyse takvimi yeniden çiz (güncellik için)
+      if(sekmeId === 'takvimSayfasi') takvimiCiz();
     }
 
-    // LOKASYON YÖNETİMİ
+    // 2. LOKASYON YÖNETİMİ
     window.lokasyonKontrol = function() {
       const secim = lokasyonSelect.value;
       const digerAlan = document.getElementById('digerLokasyonAlani');
@@ -244,15 +287,29 @@
       }
     }
 
-    // ÇEKİMLERİ GETİR VE KARTLARI OLUŞTUR
-    async function cekimleriGetir() {
-      const filtre = document.getElementById('listeFiltresi').value;
+    // 3. VERİ ÇEKME VE TÜM ARAYÜZÜ (LİSTELER + TAKVİM) GÜNCELLEME
+    async function verileriCekVeGuncelle() {
       const { data, error } = await supabase.from('cekimler').select('*').order('kayit_tarihi', { ascending: false });
+      if (!error && data) {
+        tumCekimler = data;
+      }
+      arayuzuGuncelle();
+    }
 
+    window.arayuzuGuncelle = function() {
+      listeleriDoldur();
+      if(document.getElementById('takvimSayfasi').classList.contains('aktif-sayfa')) {
+        takvimiCiz();
+      }
+    }
+
+    function listeleriDoldur() {
+      const filtre = document.getElementById('listeFiltresi').value;
+      
       listeKapsayiciYeni.innerHTML = '';
       listeKapsayiciGecmis.innerHTML = '';
 
-      if (error || !data || data.length === 0) {
+      if (tumCekimler.length === 0) {
         listeKapsayiciYeni.innerHTML = '<p style="text-align:center; color:#777; font-size:13px;">Yeni kayıt yok.</p>';
         listeKapsayiciGecmis.innerHTML = '<p style="text-align:center; color:#777; font-size:13px;">Geçmiş kayıt yok.</p>';
         return;
@@ -260,13 +317,13 @@
 
       let yeniSayac = 0, gecmisSayac = 0;
 
-      data.forEach(cekim => {
+      tumCekimler.forEach(cekim => {
         const kalanBakiye = cekim.fiyat - cekim.alinan_odeme;
         const guncelDurum = cekim.durum || "Yeni İş";
         const adimIndex = isAdimlari.indexOf(guncelDurum) !== -1 ? isAdimlari.indexOf(guncelDurum) : 0;
         const isTamamlandi = (guncelDurum === 'Teslim Edildi' && kalanBakiye <= 0);
         
-        // FİLTRE KONTROLÜ (Sadece Geçmiş sekmesi için geçerli)
+        // Filtre Mantığı (Geçmiş için)
         let goster = true;
         if (guncelDurum !== "Yeni İş") {
           if (filtre === 'bakiye' && kalanBakiye <= 0) goster = false;
@@ -275,7 +332,6 @@
         }
         if (!goster) return;
 
-        // KART HTML TASARIMI (Ultra Kompakt)
         const kart = document.createElement('div');
         kart.className = isTamamlandi ? 'cekim-karti kart-tamamlandi' : 'cekim-karti';
         
@@ -310,7 +366,6 @@
           ${butonlar}
         `;
 
-        // YENİ Mİ YOKSA GEÇMİŞ Mİ?
         if (guncelDurum === "Yeni İş") {
           listeKapsayiciYeni.appendChild(kart);
           yeniSayac++;
@@ -324,14 +379,97 @@
       if (gecmisSayac === 0) listeKapsayiciGecmis.innerHTML = '<p style="text-align:center; color:#777; font-size:13px;">Geçmiş/Filtreye uygun kayıt yok.</p>';
     }
 
-    lokasyonlariGetir();
-    cekimleriGetir();
-    window.cekimleriGetir = cekimleriGetir;
+    // 4. TAKVİM İŞLEMLERİ
+    window.ayDegistir = function(fark) {
+      takvimTarihi.setMonth(takvimTarihi.getMonth() + fark);
+      takvimiCiz();
+    }
 
-    // DURUM, DÜZENLEME VE FORM İŞLEMLERİ
+    window.takvimiCiz = function() {
+      const yil = takvimTarihi.getFullYear();
+      const ay = takvimTarihi.getMonth();
+      
+      const aylarTR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      document.getElementById('takvimAyYil').innerText = `${aylarTR[ay]} ${yil}`;
+      
+      const grid = document.getElementById('takvimGrid');
+      grid.innerHTML = '';
+      
+      let ilkGunIndex = new Date(yil, ay, 1).getDay();
+      ilkGunIndex = ilkGunIndex === 0 ? 6 : ilkGunIndex - 1; // Pzt=0, Paz=6 mantığı
+      
+      const ayinGunSayisi = new Date(yil, ay + 1, 0).getDate();
+      
+      // Boşlukları çiz
+      for (let i = 0; i < ilkGunIndex; i++) {
+        grid.innerHTML += `<div class="takvim-hucre bos"></div>`;
+      }
+      
+      // Günleri çiz
+      for (let i = 1; i <= ayinGunSayisi; i++) {
+        let ayFormat = (ay + 1).toString().padStart(2, '0');
+        let gunFormat = i.toString().padStart(2, '0');
+        let tarihString = `${yil}-${ayFormat}-${gunFormat}`; // YYYY-MM-DD
+        
+        // Bu tarihe ait işleri bul
+        let gunlukIsler = tumCekimler.filter(c => c.tarih === tarihString);
+        
+        let ekstraClass = '';
+        if (gunlukIsler.length > 0) {
+          // Eğer o günkü tüm işler bittiyse ve borç yoksa yeşil, aksi takdirde mavi
+          let hepsiTamam = gunlukIsler.every(c => c.durum === 'Teslim Edildi' && (c.fiyat - c.alinan_odeme <= 0));
+          ekstraClass = hepsiTamam ? 'takvim-biten' : 'takvim-aktif';
+        }
+        
+        if (seciliTarih === tarihString) {
+          ekstraClass += ' takvim-secili';
+        }
+        
+        grid.innerHTML += `<div class="takvim-hucre ${ekstraClass}" onclick="gunSec('${tarihString}', ${i}, '${aylarTR[ay]}')">${i}</div>`;
+      }
+    }
+
+    window.gunSec = function(tarihString, gun, ayIsim) {
+      seciliTarih = tarihString;
+      takvimiCiz(); // Seçimi belli etmek için tekrar çiz
+      
+      document.getElementById('seciliGunBaslik').innerText = `📅 ${gun} ${ayIsim} Çekimleri`;
+      
+      let gunlukIsler = tumCekimler.filter(c => c.tarih === tarihString);
+      let icerikDiv = document.getElementById('takvimDetayIcerik');
+      icerikDiv.innerHTML = '';
+      
+      if(gunlukIsler.length === 0) {
+        icerikDiv.innerHTML = `<p style="font-size:13px; color:#777;">Bu tarihte planlı iş yok.</p>`;
+      } else {
+        gunlukIsler.forEach(is => {
+          let bakiye = is.fiyat - is.alinan_odeme;
+          let tamam = (is.durum === 'Teslim Edildi' && bakiye <= 0);
+          let kutuClass = tamam ? 'takvim-detay-kutu takvim-detay-tamam' : 'takvim-detay-kutu';
+          let locText = is.lokasyon === 'Diğer' ? (is.lokasyon_diger || '') : (is.lokasyon || '');
+          let saatText = is.saat ? `⏰ ${is.saat}` : '';
+          
+          icerikDiv.innerHTML += `
+            <div class="${kutuClass}">
+              <div style="font-weight:bold; font-size:14px; color:#2c3e50; margin-bottom:4px;">${is.baslik}</div>
+              <div style="display:flex; justify-content:space-between; color:#555; font-size:12px;">
+                <span>📍 ${locText} ${saatText}</span>
+                <span style="font-weight:bold;">[${is.durum}]</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    // İLK YÜKLEME ÇAĞRILARI
+    lokasyonlariGetir();
+    verileriCekVeGuncelle();
+    
+    // 5. AKSİYON FONKSİYONLARI
     window.durumDegistir = async function(id, yeniDurum) {
       await supabase.from('cekimler').update({ durum: yeniDurum }).eq('id', id);
-      cekimleriGetir(); 
+      verileriCekVeGuncelle(); 
     };
 
     function duzenlemeIptal() {
@@ -364,7 +502,7 @@
         await supabase.from('cekimler').insert([kayit]);
       }
       duzenlemeIptal();
-      cekimleriGetir(); 
+      verileriCekVeGuncelle(); 
     });
 
     window.cekimDuzenlemeModu = function(jsonStr) {
@@ -390,7 +528,7 @@
     window.cekimSil = async function(id) {
       if (confirm("Silmek istediğinize emin misiniz?")) {
         await supabase.from('cekimler').delete().eq('id', id);
-        cekimleriGetir(); 
+        verileriCekVeGuncelle(); 
       }
     };
   </script>
